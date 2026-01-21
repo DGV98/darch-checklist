@@ -12,6 +12,58 @@ Mostly following https://namishh.com/blog/ricing/
 - Configure nvim with lsp's for python, markdown, html, typescript, javascript.
 - Configure nvim with plugin for viewing markdown (to preview this document)
 
+## Dotfile Management (Git Bare Repository)
+
+A bare git repo stores only metadata with no working directory - you tell it where to look for files separately. This lets configs stay in their native locations without symlinks.
+
+### Setup
+
+```bash
+# Create the bare repo
+git init --bare $HOME/.dotfiles
+
+# Create an alias to interact with it
+alias dotfiles='git --git-dir=$HOME/.dotfiles --work-tree=$HOME'
+
+# Hide untracked files (otherwise git status shows your entire home dir)
+dotfiles config --local status.showUntrackedFiles no
+
+# Add the alias to your shell config (.bashrc or .zshrc)
+echo "alias dotfiles='git --git-dir=$HOME/.dotfiles --work-tree=$HOME'" >> ~/.bashrc
+```
+
+### Usage
+
+Works just like git, but use `dotfiles` instead:
+
+```bash
+# Add config files
+dotfiles add ~/.config/hypr/hyprland.conf
+dotfiles add ~/.config/ghostty/config
+
+# Commit and push
+dotfiles commit -m "add hyprland config"
+dotfiles remote add origin <your-repo-url>
+dotfiles push -u origin main
+
+# Check status
+dotfiles status
+```
+
+### On a New Machine
+
+```bash
+# Clone as bare repo
+git clone --bare <your-repo-url> $HOME/.dotfiles
+
+# Define the alias
+alias dotfiles='git --git-dir=$HOME/.dotfiles --work-tree=$HOME'
+
+# Checkout the files into your home directory
+dotfiles checkout
+```
+
+If checkout fails due to existing files, back them up first or delete them.
 
 ## Inspo
 - https://github.com/namishh/crystal
